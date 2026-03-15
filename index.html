@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ticket Timer</title>
+</head>
+<body>
+
+<p id="timer">Loading...</p>
+<button id="resetBtn">Reset Ticket (+1 min)</button>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const key = params.get("key");
+
+if(!key){
+  document.getElementById("timer").innerText = "No ticket key.";
+  document.getElementById("resetBtn").style.display="none";
+  throw "no key";
+}
+
+const cookieName = "ticket_" + key;
+
+function setCookie(name,value,days){
+  const d = new Date();
+  d.setTime(d.getTime() + (days*24*60*60*1000));
+  document.cookie = name + "=" + value + ";expires=" + d.toUTCString() + ";path=/";
+}
+
+function getCookie(name){
+  const n = name + "=";
+  const ca = document.cookie.split(';');
+  for(let c of ca){
+    c = c.trim();
+    if(c.indexOf(n) === 0) return c.substring(n.length);
+  }
+  return "";
+}
+
+let endTime = parseInt(getCookie(cookieName));
+
+if(!endTime){
+  endTime = Date.now();
+  setCookie(cookieName,endTime,7);
+}
+
+function update(){
+  let remaining = endTime - Date.now();
+  if(remaining < 0) remaining = 0;
+
+  const min = Math.floor(remaining/60000);
+  const sec = Math.floor((remaining%60000)/1000);
+
+  document.getElementById("timer").innerText =
+    "Ticket: " + key + " | You have " + min + "min " + sec + "s left";
+}
+
+setInterval(update,1000);
+update();
+
+document.getElementById("resetBtn").onclick = () => {
+  endTime = Date.now() + 60000;
+  setCookie(cookieName,endTime,7);
+};
+</script>
+
+</body>
+</html>
